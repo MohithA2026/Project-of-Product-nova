@@ -9,7 +9,16 @@ from sentence_transformers import SentenceTransformer
 load_dotenv()
 
 # Embedding model
-model = SentenceTransformer("all-MiniLM-L6-v2")
+model = None
+
+
+def get_model():
+    global model
+
+    if model is None:
+        model = SentenceTransformer("all-MiniLM-L6-v2")
+
+    return model
 
 
 def chunk_text(text: str, chunk_size: int = 500):
@@ -37,7 +46,7 @@ def create_index(chunks):
             "No text chunks were created from the document"
         )
 
-    embeddings = model.encode(
+    embeddings = get_model.encode(
         chunks,
         convert_to_numpy=True
     )
@@ -64,7 +73,7 @@ def search(query, chunks, index, k=3):
     if not chunks:
         return []
 
-    query_embedding = model.encode(
+    query_embedding = get_model.encode(
         [query],
         convert_to_numpy=True
     ).astype("float32")
